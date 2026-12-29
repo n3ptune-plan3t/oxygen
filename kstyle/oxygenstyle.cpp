@@ -3920,6 +3920,18 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
         painter->setClipping(false);
     _helper->drawFloatFrame(painter, rect, color, !hasAlpha);
 
+    // draw a subtle outer hairline on composited menus so popups and overlapping
+    // submenus stay clearly separated from light backgrounds
+    if (hasAlpha) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        const QColor borderColor(_helper->alphaColor(_helper->calcDarkColor(color), 0.75));
+        painter->setPen(QPen(borderColor, 1.0));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 4.5, 4.5);
+        painter->restore();
+    }
+
     return true;
 }
 
