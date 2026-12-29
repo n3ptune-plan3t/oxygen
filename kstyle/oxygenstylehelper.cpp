@@ -816,8 +816,11 @@ TileSet StyleHelper::holeFlat(const QColor &color, qreal shade, bool fill, int s
         }
 
     } else {
-        // hole inside
-        painter.setBrush(color);
+        // hole inside: slightly darkened recess with a crisp border so menu
+        // checkboxes stay distinguishable in checked, enabled, and disabled states
+        const QColor recess(KColorUtils::darken(color, 0.08));
+        painter.setBrush(recess);
+        painter.setPen(QPen(alphaColor(calcDarkColor(color), 0.85), 0.9));
         painter.drawRoundedRect(QRectF(2, 2, 10, 10), 3.0, 3.0);
         painter.setBrush(Qt::NoBrush);
 
