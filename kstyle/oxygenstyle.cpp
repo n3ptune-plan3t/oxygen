@@ -3688,10 +3688,9 @@ bool Style::drawPanelButtonCommandPrimitive(const QStyleOption *option, QPainter
         // match color to the window background
         QColor buttonColor(_helper->backgroundColor(palette.color(QPalette::Button), widget, rect.center()));
 
-        // merge button color with highlight in case of default button
+        // fill default button with highlight color so the primary action stands out
         if (enabled && buttonOption && (buttonOption->features & QStyleOptionButton::DefaultButton)) {
-            const QColor tintColor(_helper->calcLightColor(buttonColor));
-            buttonColor = KColorUtils::mix(buttonColor, tintColor, 0.5);
+            buttonColor = palette.color(QPalette::Highlight);
         }
 
         // disable animation for sunken buttons
@@ -4593,6 +4592,7 @@ bool Style::drawPushButtonLabelControl(const QStyleOption *option, QPainter *pai
     const bool sunken((state & State_On) || (state & State_Sunken));
     const bool mouseOver(enabled && (option->state & State_MouseOver));
     const bool flat(buttonOption->features & QStyleOptionButton::Flat);
+    const bool isDefault(enabled && !flat && (buttonOption->features & QStyleOptionButton::DefaultButton));
 
     // content
     const bool hasIcon(!buttonOption->icon.isNull());
@@ -4602,7 +4602,7 @@ bool Style::drawPushButtonLabelControl(const QStyleOption *option, QPainter *pai
     QRect contentsRect(rect);
 
     // color role
-    const QPalette::ColorRole textRole(flat ? QPalette::WindowText : QPalette::ButtonText);
+    const QPalette::ColorRole textRole(isDefault ? QPalette::HighlightedText : (flat ? QPalette::WindowText : QPalette::ButtonText));
 
     // menu arrow
     if (buttonOption->features & QStyleOptionButton::HasMenu) {
@@ -4620,8 +4620,8 @@ bool Style::drawPushButtonLabelControl(const QStyleOption *option, QPainter *pai
         const qreal penThickness = 1.6;
         QPolygonF arrow = genericArrow(ArrowDown, ArrowNormal);
 
-        const QColor color = palette.color(flat ? QPalette::WindowText : QPalette::ButtonText);
-        const QColor background = palette.color(flat ? QPalette::Window : QPalette::Button);
+        const QColor color = palette.color(textRole);
+        const QColor background = palette.color(isDefault ? QPalette::Highlight : (flat ? QPalette::Window : QPalette::Button));
 
         painter->save();
         painter->translate(QRectF(arrowRect).center());
