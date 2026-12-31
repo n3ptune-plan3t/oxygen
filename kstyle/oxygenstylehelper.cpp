@@ -1418,3 +1418,48 @@ void StyleHelper::init(void)
 #endif
 }
 }
+
+//______________________________________________________________________________
+void StyleHelper::renderLiquidGlassOverlay(QPainter *painter, const QRectF &rect, const QColor &baseColor, qreal radius, qreal intensity) const
+{
+    if (!rect.isValid() || intensity <= 0.0)
+        return;
+
+    const bool isDark(KColorUtils::luma(baseColor) < 0.35);
+    const qreal clamped(qBound(0.0, intensity, 1.0));
+    const qreal sheenPeak((isDark ? 0.14 : 0.28) * clamped);
+    const qreal rimTopAlpha((isDark ? 0.34 : 0.62) * clamped);
+    const qreal rimBounceAlpha((isDark ? 0.14 : 0.24) * clamped);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    // 1. Convex upper-half specular sheen (fades out cleanly before mid-height
+    //    so text contrast stays sharp while giving a curved lens feel)
+    const qreal sheenHeight(rect.height() * 0.48);
+    if (sheenHeight >= 2.0) {
+        QLinearGradient sheen(rect.topLeft(), QPointF(rect.left(), rect.top() + sheenHeight));
+        sheen.setColorAt(0.0, alphaColor(Qt::white, sheenPeak));
+        sheen.setColorAt(0.45, alphaColor(Qt::white, sheenPeak * 0.35));
+        sheen.setColorAt(1.0, Qt::transparent);
+
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(sheen);
+        painter->drawRoundedRect(rect.adjusted(1.0, 1.0, -1.0, -1.0), qMax(0.0, radius - 1.0), qMax(0.0, radius - 1.0));
+    }
+
+    // 2. Angle-dependent diagonal Fresnel rim highlight: bright top-left edge,
+    //    soft fade through the middle, and subtle bottom-right caustic bounce
+    const QRectF rimRect(rect.adjusted(0.75, 0.75, -0.75, -0.75));
+    QLinearGradient rim(rimRect.topLeft(), rimRect.bottomRight());
+    rim.setColorAt(0.0, alphaColor(Qt::white, rimTopAlpha));
+    rim.setColorAt(0.32, alphaColor(Qt::white, rimTopAlpha * 0.28));
+    rim.setColorAt(0.62, Qt::transparent);
+    rim.setColorAt(1.0, alphaColor(calcLightColor(baseColor), rimBounceAlpha));
+
+    painter->setPen(QPen(rim, 1.0));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawRoundedRect(rimRect, qMax(0.0, radius - 0.5), qMax(0.0, radius - 0.5));
+
+    painter->restore();
+}

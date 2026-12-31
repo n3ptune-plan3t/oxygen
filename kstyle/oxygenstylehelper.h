@@ -128,6 +128,9 @@ public:
     //* linear gradient used to fill buttons
     void fillButtonSlab(QPainter &, const QRect &, const QColor &, bool sunken);
 
+    //* lightweight pure-QPainter liquid glass overlay (convex sheen + diagonal Fresnel rim)
+    void renderLiquidGlassOverlay(QPainter *, const QRectF &, const QColor &baseColor, qreal radius, qreal intensity = 1.0) const;
+
     //* default slab
     TileSet slab(const QColor &color, qreal shade, int size = TileSet::DefaultSize)
     {
