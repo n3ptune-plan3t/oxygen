@@ -3914,6 +3914,7 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
     }
 
     _helper->renderMenuBackground(painter, rect, widget, menuItemOption->palette);
+    _helper->renderLiquidGlassOverlay(painter, QRectF(rect), color, hasAlpha ? 5.0 : 2.0, 0.72);
 
     if (hasAlpha)
         painter->setClipping(false);
@@ -7278,6 +7279,11 @@ void Style::renderButtonSlab(QPainter *painter, QRect rect, const QColor &color,
     // render slab
     if (tileSet.isValid())
         tileSet.render(rect, painter, tiles);
+
+    // subtle liquid glass sheen & Fresnel rim (preserves DefaultButton highlight fill)
+    if (!(options & NoFill) && rect.width() >= 16 && rect.height() >= 14) {
+        _helper->renderLiquidGlassOverlay(painter, QRectF(rect).adjusted(1.5, 1.5, -1.5, -1.5), color, 3.5, (options & Sunken) ? 0.30 : 0.55);
+    }
 }
 
 //____________________________________________________________________________________
@@ -8005,13 +8011,14 @@ void Style::renderScrollBarHandle(QPainter *painter,
 
     // contents
     const QRect shapeRect(insideMargin(rect, 1));
-    const QColor top(KColorUtils::mix(color, Qt::white, 0.5));
+    const QColor top(KColorUtils::mix(color, _helper->calcLightColor(color), 0.65));
     QLinearGradient gradient(shapeRect.topLeft(), shapeRect.bottomLeft());
     gradient.setColorAt(0, top);
     gradient.setColorAt(1, color);
     painter->setPen(Qt::NoPen);
     painter->setBrush(gradient);
     painter->drawRoundedRect(shapeRect, radius - 2, radius - 2);
+    _helper->renderLiquidGlassOverlay(painter, QRectF(shapeRect), color, qMax(1.0, radius - 1.5), 0.85);
 
     // bevel pattern
     const QColor light(_helper->calcLightColor(color));
