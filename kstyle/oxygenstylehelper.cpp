@@ -1417,7 +1417,6 @@ void StyleHelper::init(void)
     }
 #endif
 }
-}
 
 //______________________________________________________________________________
 void StyleHelper::renderLiquidGlassOverlay(QPainter *painter, const QRectF &rect, const QColor &baseColor, qreal radius, qreal intensity)
@@ -1462,4 +1461,5 @@ void StyleHelper::renderLiquidGlassOverlay(QPainter *painter, const QRectF &rect
     painter->drawRoundedRect(rimRect, qMax(0.0, radius - 0.5), qMax(0.0, radius - 0.5));
 
     painter->restore();
+}
 }
