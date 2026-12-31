@@ -1420,7 +1420,7 @@ void StyleHelper::init(void)
 }
 
 //______________________________________________________________________________
-void StyleHelper::renderLiquidGlassOverlay(QPainter *painter, const QRectF &rect, const QColor &baseColor, qreal radius, qreal intensity) const
+void StyleHelper::renderLiquidGlassOverlay(QPainter *painter, const QRectF &rect, const QColor &baseColor, qreal radius, qreal intensity)
 {
     if (!rect.isValid() || intensity <= 0.0)
         return;
